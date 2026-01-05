@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: empleabilidad-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: empleabilidad
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - empleabilidad-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: empleabilidad-api
+    environment:
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: secret
+      DB_NAME: empleabilidad
+      DB_SYNC: 'true'
+      JWT_SECRET: supersecretkey-production-change-this
+      JWT_EXPIRATION: 1h
+      API_KEY: my-secret-api-key-2024-change-this
+    ports:
+      - '3000:3000'
+    depends_on:
+      - postgres
+    networks:
+      - empleabilidad-network
+    command: sh -c "sleep 10 && node dist/main"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: empleabilidad-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000/api
+      NEXT_PUBLIC_API_KEY: my-secret-api-key-2024-change-this
+    ports:
+      - '3001:3001'
+    depends_on:
+      - app
+    networks:
+      - empleabilidad-network
+
+volumes:
+  postgres_data:
+
+
+networks:
+  empleabilidad-network:
+    driver: bridge

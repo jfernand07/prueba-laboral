@@ -1,0 +1,128 @@
+import { vacancyService } from '../services/api-service';
+import type { Vacancy } from '../services/api-service';
+import { useState, useEffect, useMemo } from 'react';
+import Input from '../components/ui/Input';
+import VacancyCard from '../components/VacancyCard';
+
+export default function Vacancies() {
+    const [vacancies, setVacancies] = useState<Vacancy[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [techFilter, setTechFilter] = useState('');
+    const [seniorityFilter, setSeniorityFilter] = useState('');
+    const [modalityFilter, setModalityFilter] = useState('');
+
+    const fetchVacancies = async () => {
+        setLoading(true);
+        try {
+            const activeFilters: any = {};
+            if (techFilter && techFilter !== '') activeFilters.technology = techFilter;
+            if (seniorityFilter && seniorityFilter !== '') activeFilters.seniority = seniorityFilter;
+            if (modalityFilter && modalityFilter !== '') activeFilters.modality = modalityFilter;
+
+            const response = await vacancyService.findAll(activeFilters);
+            setVacancies(response.data || response);
+        } catch (error) {
+            console.error('Failed to fetch vacancies', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchVacancies();
+    }, [techFilter, seniorityFilter, modalityFilter]);
+
+    const filteredVacancies = useMemo(() => {
+        if (!searchTerm) return vacancies;
+        const searchLower = searchTerm.toLowerCase();
+        return vacancies.filter(v =>
+            v.title.toLowerCase().includes(searchLower) ||
+            v.company.toLowerCase().includes(searchLower)
+        );
+    }, [vacancies, searchTerm]);
+
+    return (
+        <div className="pt-24 pb-20 px-6">
+            <div className="max-w-7xl mx-auto space-y-16">
+                <div className="text-center md:text-left space-y-3">
+                    <h1 className="text-5xl font-black tracking-tight leading-tight">
+                        <span className="premium-gradient-text">Explora</span><br />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Vacantes</span>
+                    </h1>
+                    <p className="text-white/40 text-lg font-medium">Descubre posiciones exclusivas en las mejores empresas de tecnología</p>
+                </div>
+
+                {/* Filter Section Section */}
+                <div className="bg-white/[0.03] backdrop-blur-3xl p-10 rounded-[40px] border border-white/10 shadow-2xl shadow-black/40 ring-1 ring-white/10">
+                    <div className="grid md:grid-cols-4 gap-6">
+                        <div className="space-y-2">
+                            <label className="ml-1 text-[11px] font-bold uppercase tracking-wider text-white/50">Búsqueda</label>
+                            <Input
+                                placeholder="Cargo o empresa..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="bg-white/[0.03]"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="ml-1 text-[11px] font-bold uppercase tracking-wider text-white/50">Tecnología</label>
+                            <select
+                                className="w-full rounded-2xl bg-white/[0.04] border border-white/20 px-4 py-3 text-white appearance-none focus:border-blue-500/70 focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-blue-500/20 transition-all font-medium text-sm"
+                                value={techFilter}
+                                onChange={(e) => setTechFilter(e.target.value)}
+                            >
+                                <option value="" className="bg-slate-900">Todas</option>
+                                <option value="Java" className="bg-slate-900">Java</option>
+                                <option value="Python" className="bg-slate-900">Python</option>
+                                <option value="Node.js" className="bg-slate-900">Node.js</option>
+                                <option value="React" className="bg-slate-900">React</option>
+                                <option value="TypeScript" className="bg-slate-900">TypeScript</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="ml-1 text-[11px] font-bold uppercase tracking-wider text-white/50">Experiencia</label>
+                            <select
+                                className="w-full rounded-2xl bg-white/[0.04] border border-white/20 px-4 py-3 text-white appearance-none focus:border-blue-500/70 focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-blue-500/20 transition-all font-medium text-sm"
+                                value={seniorityFilter}
+                                onChange={(e) => setSeniorityFilter(e.target.value)}
+                            >
+                                <option value="" className="bg-slate-900">Cualquiera</option>
+                                <option value="Junior" className="bg-slate-900">Junior</option>
+                                <option value="Semi-Senior" className="bg-slate-900">Semi-Senior</option>
+                                <option value="Senior" className="bg-slate-900">Senior</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="ml-1 text-[11px] font-bold uppercase tracking-wider text-white/50">Modalidad</label>
+                            <select
+                                className="w-full rounded-2xl bg-white/[0.04] border border-white/20 px-4 py-3 text-white appearance-none focus:border-blue-500/70 focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-blue-500/20 transition-all font-medium text-sm"
+                                value={modalityFilter}
+                                onChange={(e) => setModalityFilter(e.target.value)}
+                            >
+                                <option value="" className="bg-slate-900">Todas</option>
+                                <option value="remoto" className="bg-slate-900">Remoto</option>
+                                <option value="híbrido" className="bg-slate-900">Híbrido</option>
+                                <option value="presencial" className="bg-slate-900">Presencial</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {loading ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                            <div key={i} className="h-80 rounded-[32px] bg-white/[0.02] animate-pulse border border-white/5"></div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-20">
+                        {filteredVacancies.map((vacancy) => (
+                            <VacancyCard key={vacancy.id} vacancy={vacancy} />
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
