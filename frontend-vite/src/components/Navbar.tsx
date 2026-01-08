@@ -24,6 +24,7 @@ export default function Navbar() {
 
                 <div className="hidden md:flex items-center gap-10">
                     <Link to="/vacancies" className="text-sm font-bold text-white/60 hover:text-white transition-colors tracking-tight">Vacantes</Link>
+                    <Link to="/interviews" className="text-sm font-bold text-white/60 hover:text-white transition-colors tracking-tight">Entrevistas</Link>
                     {isAuthenticated && (
                         <Link to="/my-applications" className="text-sm font-bold text-white/60 hover:text-white transition-colors tracking-tight">Mis Postulaciones</Link>
                     )}

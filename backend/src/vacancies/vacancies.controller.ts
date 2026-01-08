@@ -84,9 +84,9 @@ export class VacanciesController {
 
     @Delete(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles(RoleType.ADMIN)
+    @Roles(RoleType.ADMIN, RoleType.GESTOR)
     @ApiBearerAuth()
-    @ApiOperation({ summary: 'Eliminar una vacante (Solo Admin)' })
+    @ApiOperation({ summary: 'Eliminar una vacante (Admin/Gestor)' })
     @ApiResponse({ status: 200, description: 'Vacante eliminada exitosamente' })
     @ApiResponse({ status: 403, description: 'No tienes permisos para eliminar vacantes' })
     @ApiResponse({ status: 404, description: 'Vacante no encontrada' })

@@ -5,9 +5,11 @@ import Home from './pages/Home.tsx';
 import Login from './pages/Login.tsx';
 import RegisterPage from './pages/RegisterPage.tsx';
 import Vacancies from './pages/Vacancies.tsx';
+import VacancyDetail from './pages/VacancyDetail.tsx';
 import Dashboard from './pages/Dashboard.tsx';
 
 import Applications from './pages/Applications.tsx';
+import Interviews from './pages/Interviews.tsx';
 
 // Protected Route wrapper component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -32,6 +34,11 @@ function App() {
                 <Vacancies />
               </ProtectedRoute>
             } />
+            <Route path="/vacancies/:id" element={
+              <ProtectedRoute>
+                <VacancyDetail />
+              </ProtectedRoute>
+            } />
             <Route path="/my-applications" element={
               <ProtectedRoute>
                 <Applications />
@@ -40,6 +47,11 @@ function App() {
             <Route path="/dashboard" element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/interviews" element={
+              <ProtectedRoute>
+                <Interviews />
               </ProtectedRoute>
             } />
           </Route>

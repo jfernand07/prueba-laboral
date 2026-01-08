@@ -266,3 +266,16 @@ UNLICENSED - Uso exclusivo del programa Riwi
 ---
 
 **Desarrollado con ❤️ por Jose Fernando Ospina Garcia**
+
+
+
+PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=jose
+DB_PASSWORD=123456
+DB_NAME=prueba
+DB_SYNC=true
+JWT_SECRET=supersecretkey
+JWT_EXPIRATION=1h
+API_KEY=my-secret-api-key-2024

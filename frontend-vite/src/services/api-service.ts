@@ -38,13 +38,22 @@ export const authService = {
 };
 
 export const vacancyService = {
-    async findAll(filters: any = {}) {
-        const { data } = await apiClient.get('/vacancies', { params: filters });
+    async findAll(filters?: any) {
+        const params = new URLSearchParams(filters).toString();
+        const { data } = await apiClient.get(`/vacancies${params ? `?${params}` : ''}`);
         return data;
     },
     async findOne(id: string) {
         const { data } = await apiClient.get(`/vacancies/${id}`);
         return data;
+    },
+    async create(vacancyData: any) {
+        const { data } = await apiClient.post('/vacancies', vacancyData);
+        return data.data || data;
+    },
+    async delete(id: string) {
+        const { data } = await apiClient.delete(`/vacancies/${id}`);
+        return data.data || data;
     },
 };
 
@@ -56,6 +65,29 @@ export const applicationService = {
     async findUserApplications() {
         const { data } = await apiClient.get('/applications/user');
         return data;
+    },
+};
+
+export const interviewsService = {
+    async findAll() {
+        const { data } = await apiClient.get('/interviews');
+        return data.data || data;
+    },
+    async getMySubscriptions() {
+        const { data } = await apiClient.get('/interviews/my-subscriptions');
+        return data.data || data;
+    },
+    async create(interviewData: any) {
+        const { data } = await apiClient.post('/interviews', interviewData);
+        return data.data || data;
+    },
+    async delete(id: string) {
+        const { data } = await apiClient.delete(`/interviews/${id}`);
+        return data.data || data;
+    },
+    async subscribe(id: string) {
+        const { data } = await apiClient.post(`/interviews/${id}/subscribe`);
+        return data.data || data;
     },
 };
 

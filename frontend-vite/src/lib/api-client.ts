@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-    baseURL: 'http://localhost:3000/api',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
     headers: {
         'Content-Type': 'application/json',
     },
@@ -9,7 +9,7 @@ const apiClient = axios.create({
 
 // Interceptor to add API Key and JWT token
 apiClient.interceptors.request.use((config) => {
-    const apiKey = 'my-secret-api-key-2024';
+    const apiKey = import.meta.env.VITE_API_KEY;
     const token = localStorage.getItem('token');
 
     if (apiKey) {

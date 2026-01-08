@@ -7,7 +7,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+    variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
     size?: 'sm' | 'md' | 'lg';
     isLoading?: boolean;
 }
@@ -20,7 +20,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             primary: "premium-accent-gradient text-white shadow-lg shadow-blue-500/20 border border-white/10 hover:shadow-blue-500/40 hover:-translate-y-0.5",
             secondary: "bg-white/5 text-white hover:bg-white/10 border border-white/10 backdrop-blur-md",
             outline: "bg-transparent border border-white/20 text-white hover:bg-white/5",
-            ghost: "bg-transparent text-white/70 hover:text-white hover:bg-white/5"
+            ghost: "bg-transparent text-white/70 hover:text-white hover:bg-white/5",
+            destructive: "bg-red-500/10 text-red-200 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/40"
         };
 
         const sizes = {

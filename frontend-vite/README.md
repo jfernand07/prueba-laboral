@@ -70,4 +70,10 @@ export default defineConfig([
     },
   },
 ])
+
+
+
+
+//VITE_API_URL=http://localhost:3000/api
+//VITE_API_KEY=my-secret-api-key-2024
 ```

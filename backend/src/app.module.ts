@@ -9,6 +9,7 @@ import { VacanciesModule } from './vacancies/vacancies.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { TechnologiesModule } from './technologies/technologies.module';
 import { AuthModule } from './auth/auth.module';
+import { InterviewsModule } from './interviews/interviews.module';
 
 @Module({
   imports: [
@@ -17,16 +18,26 @@ import { AuthModule } from './auth/auth.module';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: configService.get<number>('DB_PORT'),
-        username: configService.get<string>('DB_USERNAME'),
-        password: configService.get<string>('DB_PASSWORD'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true, // Note: Be careful with this in production
-      }),
+      useFactory: (configService: ConfigService) => {
+        console.log('DB Config Check:', {
+          host: configService.get('DB_HOST'),
+          port: configService.get('DB_PORT'),
+          username: configService.get('DB_USERNAME'),
+          passwordType: typeof configService.get('DB_PASSWORD'),
+          passwordValue: configService.get('DB_PASSWORD'), // Config sanity check
+          dbName: configService.get('DB_NAME'),
+        });
+        return {
+          type: 'postgres',
+          host: configService.get<string>('DB_HOST'),
+          port: configService.get<number>('DB_PORT'),
+          username: configService.get<string>('DB_USERNAME'),
+          password: configService.get<string>('DB_PASSWORD'),
+          database: configService.get<string>('DB_NAME'),
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          synchronize: true, // Note: Be careful with this in production
+        };
+      },
       inject: [ConfigService],
     }),
     RolesModule,
@@ -35,6 +46,7 @@ import { AuthModule } from './auth/auth.module';
     ApplicationsModule,
     TechnologiesModule,
     AuthModule,
+    InterviewsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

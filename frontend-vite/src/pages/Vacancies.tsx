@@ -1,16 +1,35 @@
 import { vacancyService } from '../services/api-service';
 import type { Vacancy } from '../services/api-service';
 import { useState, useEffect, useMemo } from 'react';
+import { useAuth } from '../context/AuthContext';
 import Input from '../components/ui/Input';
+import Button from '../components/ui/Button';
 import VacancyCard from '../components/VacancyCard';
 
 export default function Vacancies() {
+    const { user } = useAuth();
     const [vacancies, setVacancies] = useState<Vacancy[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [techFilter, setTechFilter] = useState('');
     const [seniorityFilter, setSeniorityFilter] = useState('');
     const [modalityFilter, setModalityFilter] = useState('');
+
+    // Create form state
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [formData, setFormData] = useState({
+        title: '',
+        company: '',
+        description: '',
+        location: '',
+        salaryRange: '',
+        technologies: '',
+        seniority: '',
+        maxApplicants: 10,
+        modality: 'remoto'
+    });
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
 
     const fetchVacancies = async () => {
         setLoading(true);
@@ -26,6 +45,49 @@ export default function Vacancies() {
             console.error('Failed to fetch vacancies', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleCreateVacancy = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        try {
+            const techArray = formData.technologies.split(',').map(t => t.trim()).filter(t => t);
+            await vacancyService.create({
+                ...formData,
+                technologies: techArray,
+                maxApplicants: Number(formData.maxApplicants)
+            });
+            setSuccess('Vacante creada exitosamente');
+            setShowCreateForm(false);
+            setFormData({
+                title: '',
+                company: '',
+                description: '',
+                location: '',
+                salaryRange: '',
+                technologies: '',
+                seniority: '',
+                maxApplicants: 10,
+                modality: 'remoto'
+            });
+            fetchVacancies();
+        } catch (err: any) {
+            console.error(err);
+            setError(err.response?.data?.message || 'Error al crear vacante');
+        }
+    };
+
+    const handleDeleteVacancy = async (id: string) => {
+        if (!confirm('¿Estás seguro de eliminar esta vacante?')) return;
+        try {
+            await vacancyService.delete(id);
+            setSuccess('Vacante eliminada exitosamente');
+            fetchVacancies();
+        } catch (err: any) {
+            console.error(err);
+            setError('Error al eliminar vacante');
         }
     };
 
@@ -52,6 +114,48 @@ export default function Vacancies() {
                     </h1>
                     <p className="text-white/40 text-lg font-medium">Descubre posiciones exclusivas en las mejores empresas de tecnología</p>
                 </div>
+
+                {error && (
+                    <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded mb-4">
+                        {error}
+                    </div>
+                )}
+
+                {success && (
+                    <div className="bg-green-500/20 border border-green-500 text-green-200 px-4 py-3 rounded mb-4">
+                        {success}
+                    </div>
+                )}
+
+                {(user?.role === "admin" || user?.role === "gestor") && (
+                    <div className="bg-white/[0.03] backdrop-blur-3xl p-10 rounded-[40px] border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-black text-white">Gestionar Vacantes</h2>
+                            <Button onClick={() => setShowCreateForm(!showCreateForm)}>
+                                {showCreateForm ? 'Cancelar' : '+ Nueva Vacante'}
+                            </Button>
+                        </div>
+
+                        {showCreateForm && (
+                            <form onSubmit={handleCreateVacancy} className="grid md:grid-cols-2 gap-6">
+                                <Input placeholder="Título" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
+                                <Input placeholder="Empresa" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} required />
+                                <Input placeholder="Ubicación" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} required />
+                                <Input placeholder="Rango Salarial" value={formData.salaryRange} onChange={(e) => setFormData({ ...formData, salaryRange: e.target.value })} />
+                                <Input placeholder="Tecnologías (separadas por coma)" value={formData.technologies} onChange={(e) => setFormData({ ...formData, technologies: e.target.value })} required />
+                                <Input placeholder="Seniority" value={formData.seniority} onChange={(e) => setFormData({ ...formData, seniority: e.target.value })} required />
+                                <Input type="number" placeholder="Máximo de aplicantes" value={formData.maxApplicants} onChange={(e) => setFormData({ ...formData, maxApplicants: Number(e.target.value) })} required />
+                                <select className="w-full rounded-2xl bg-white/[0.04] border border-white/20 px-4 py-3 text-white" value={formData.modality} onChange={(e) => setFormData({ ...formData, modality: e.target.value })}>
+                                    <option value="remoto" className="bg-slate-900">Remoto</option>
+                                    <option value="híbrido" className="bg-slate-900">Híbrido</option>
+                                    <option value="presencial" className="bg-slate-900">Presencial</option>
+                                </select>
+                                <textarea placeholder="Descripción" className="md:col-span-2 w-full rounded-2xl bg-white/[0.04] border border-white/20 px-4 py-3 text-white min-h-32" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} required />
+                                <Button type="submit" className="md:col-span-2">Crear Vacante</Button>
+                            </form>
+                        )}
+                    </div>
+                )}
 
                 {/* Filter Section Section */}
                 <div className="bg-white/[0.03] backdrop-blur-3xl p-10 rounded-[40px] border border-white/10 shadow-2xl shadow-black/40 ring-1 ring-white/10">
@@ -118,7 +222,12 @@ export default function Vacancies() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-20">
                         {filteredVacancies.map((vacancy) => (
-                            <VacancyCard key={vacancy.id} vacancy={vacancy} />
+                            <VacancyCard
+                                key={vacancy.id}
+                                vacancy={vacancy}
+                                onDelete={handleDeleteVacancy}
+                                userRole={user?.role}
+                            />
                         ))}
                     </div>
                 )}

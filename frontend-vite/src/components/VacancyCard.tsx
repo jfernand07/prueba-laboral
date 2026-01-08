@@ -6,9 +6,11 @@ import Card from './ui/Card';
 
 interface VacancyCardProps {
     vacancy: Vacancy;
+    onDelete?: (id: string) => void;
+    userRole?: string;
 }
 
-export default function VacancyCard({ vacancy }: VacancyCardProps) {
+export default function VacancyCard({ vacancy, onDelete, userRole }: VacancyCardProps) {
     return (
         <Card className="flex flex-col group h-full">
             <div className="flex justify-between items-start mb-8">
@@ -40,14 +42,26 @@ export default function VacancyCard({ vacancy }: VacancyCardProps) {
                 ))}
             </div>
 
-            <Link to={`/vacancies/${vacancy.id}`} className="mt-auto">
-                <Button variant="secondary" className="w-full py-4 text-xs uppercase tracking-widest font-black transition-all">
-                    Ver Detalles
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                </Button>
-            </Link>
+            <div className="mt-auto space-y-2">
+                <Link to={`/vacancies/${vacancy.id}`} className="block">
+                    <Button variant="secondary" className="w-full py-4 text-xs uppercase tracking-widest font-black transition-all">
+                        Ver Detalles
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </Button>
+                </Link>
+
+                {(userRole === 'admin' || userRole === 'gestor') && onDelete && (
+                    <Button
+                        variant="destructive"
+                        onClick={() => onDelete(vacancy.id)}
+                        className="w-full py-3 text-xs uppercase tracking-widest font-black"
+                    >
+                        Eliminar
+                    </Button>
+                )}
+            </div>
         </Card>
     );
 }

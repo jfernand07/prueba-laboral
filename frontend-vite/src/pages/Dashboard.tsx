@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { userService, applicationService } from '../services/api-service';
+import { userService, applicationService, interviewsService } from '../services/api-service';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 
@@ -9,6 +9,7 @@ export default function Dashboard() {
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [subscribedInterviews, setSubscribedInterviews] = useState<any[]>([]);
     const [stats, setStats] = useState({
         total: 0,
         active: 0,
@@ -17,10 +18,18 @@ export default function Dashboard() {
 
     const fetchData = async () => {
         try {
-            const [profileData, appsData] = await Promise.all([
+            const promises: Promise<any>[] = [
                 userService.getProfile(),
                 applicationService.findUserApplications()
-            ]);
+            ];
+
+            // Fetch subscribed interviews only for coder role
+            if (user?.role === 'coder') {
+                promises.push(interviewsService.getMySubscriptions());
+            }
+
+            const results = await Promise.all(promises);
+            const [profileData, appsData, interviewsData] = results;
 
             // Extract nested data from response (NestJS ResponseInterceptor)
             const p = profileData.data || profileData;
@@ -32,6 +41,11 @@ export default function Dashboard() {
                 active: apps.filter((a: any) => a.status === 'pending').length,
                 interviews: apps.filter((a: any) => a.status === 'interview').length
             });
+
+            if (interviewsData) {
+                const interviews = interviewsData.data || interviewsData;
+                setSubscribedInterviews(interviews);
+            }
         } catch (error) {
             console.error('Failed to fetch dashboard data', error);
         } finally {
@@ -41,7 +55,7 @@ export default function Dashboard() {
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [user?.role]);
 
     const handleToggleSubscription = async () => {
         setSubmitting(true);
@@ -98,6 +112,25 @@ export default function Dashboard() {
                         <p className="text-[10px] font-black uppercase tracking-widest text-white/20">Citas agendadas</p>
                     </Card>
                 </div>
+
+                {/* Subscribed Interviews Section for Coders */}
+                {user?.role === 'coder' && subscribedInterviews.length > 0 && (
+                    <Card className="p-10">
+                        <h2 className="text-3xl font-black text-white mb-6">Mis Entrevistas Suscritas</h2>
+                        <div className="grid gap-6 md:grid-cols-2">
+                            {subscribedInterviews.map((interview) => (
+                                <div key={interview.id} className="bg-white/5 p-6 rounded-2xl border border-white/10">
+                                    <h3 className="text-xl font-bold text-white mb-2">{interview.title}</h3>
+                                    <p className="text-white/60 mb-4 text-sm">{interview.description}</p>
+                                    <div className="text-sm text-white/50 space-y-1">
+                                        <p>📅 {new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(interview.scheduledAt))}</p>
+                                        <p>👤 Creado por: {interview.createdBy?.name || 'Desconocido'}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                )}
 
                 {/* Subscription Card */}
                 <Card className="p-16 text-center rounded-[48px] bg-white/[0.02]" hoverEffect={false}>
